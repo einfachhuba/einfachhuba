@@ -1,0 +1,32 @@
+name: Daily update
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # 05:17 or 06:17 in Vienna, the quote changes at midnight
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: daily-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch today's letter
+        run: pip install --quiet pillow && python3 scripts/update_quote.py
+        continue-on-error: true
+      - name: Grow the jungle
+        run: python3 scripts/scene.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Daily update"
+          git push
