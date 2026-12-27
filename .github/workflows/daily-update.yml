@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Fetch today's letter
         run: pip install --quiet pillow && python3 scripts/update_quote.py
         continue-on-error: true
