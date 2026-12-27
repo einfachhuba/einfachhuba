@@ -3,6 +3,9 @@ name: Daily update
 on:
   schedule:
     - cron: "17 4 * * *" # 05:17 or 06:17 in Vienna, the quote changes at midnight
+  push: # a new hike, published from my home lab
+    branches: [main]
+    paths: [data/tours.json]
   workflow_dispatch:
 
 permissions:
@@ -29,4 +32,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Daily update"
+          git pull --rebase --quiet
           git push

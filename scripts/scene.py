@@ -1,6 +1,6 @@
 """Draws the landscape at the top of the README. Everything in it is data.
 
-Mountains: elevation profiles of real hikes (data/tours.json).
+Mountains: elevation profiles of real hikes (data/tours.json, new ones arrive from my home lab).
 Jungle: one plant per week of GitHub contributions, one leaf per active day.
 Needs only the standard library. With GITHUB_TOKEN set, contributions are refreshed first.
 """
@@ -9,6 +9,7 @@ import math
 import os
 import pathlib
 import random
+import re
 import urllib.request
 from html import escape
 
@@ -89,13 +90,15 @@ class Scene:
                      f'd="M-46 8a13 13 0 0 1 12-15a20 20 0 0 1 36-7a15 15 0 0 1 25 9a9 9 0 0 1 9 13z" '
                      f'fill="{c["cloud"]}" opacity="{.35 if self.theme == "dark" else .7}"/></g>')
 
-    # --- 26 hikes --------------------------------------------------------
+    # --- hikes -----------------------------------------------------------
     def mountains(self):
         ranked = sorted(self.tours["tours"], key=lambda t: -max(t["p"]))
-        rows = [ranked[:9], ranked[9:17], ranked[17:]]
+        rows = [ranked[:9], ranked[9:17], ranked[17:40]]  # the rest still counts, but would only be clutter
+        shrink = min(1, 100 / max(ranked[0]["p"]))  # keeps a very high peak inside the picture
         base = self.horizon + 14
         focus = .62
         for row, (tours, scale) in enumerate(zip(rows, (1.72, 2.1, 3.1))):
+            scale *= shrink
             slots = sorted(range(len(tours)), key=lambda i: abs((i + .5) / len(tours) - focus))
             step = self.w / len(tours)
             for tour, slot in sorted(zip(tours, slots), key=lambda z: -z[1]):
@@ -238,7 +241,7 @@ class Scene:
     # --- legend -----------------------------------------------------------
     def legend(self) -> int:
         t = self.tours
-        tiles = [(str(len(t["tours"])), "mountains", f'my hikes in {t["year"]}, real profiles'),
+        tiles = [(str(len(t["tours"])), "mountains", f'my hikes since {t["since"]}, real profiles'),
                  (f'{self.contributions["total"]:,}', "contributions", "the jungle, one plant a week"),
                  ("40+", "house plants", "they text me when thirsty"),
                  (f'{t["climbed_m"]:,}', "metres climbed", "on those hikes"),
@@ -305,6 +308,10 @@ def main() -> None:
         for narrow in (False, True):
             name = f"scene-{theme}{'-narrow' if narrow else ''}.svg"
             (ROOT / "assets" / name).write_text(Scene(theme, narrow, tours, contributions).render(), encoding="utf-8")
+    # The website card and its alt text mention the number of hikes too.
+    for path in [ROOT / "README.md", *ROOT.glob("assets/website-*.svg")]:
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r"\b\d+ hikes\b", f"{len(tours['tours'])} hikes", text), encoding="utf-8")
 
 
 if __name__ == "__main__":
