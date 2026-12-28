@@ -32,7 +32,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="assets/letter-dark-narrow.svg">
   <source media="(max-width: 600px)" srcset="assets/letter-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/letter-dark.svg">
-  <img alt="Today's letter, Sunday, 27 December 2026: There&#x27;s enough in you to make the sky wobble a little." src="assets/letter-light.svg" width="100%">
+  <img alt="Today's letter, Monday, 28 December 2026: You don&#x27;t have to do everything today. Just the next thing." src="assets/letter-light.svg" width="100%">
 </picture></a>
 </p>
 
